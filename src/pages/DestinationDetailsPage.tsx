@@ -25,11 +25,11 @@ export const DestinationDetailsPage: React.FC = () => {
 
   if (!selectedDestination) {
     return (
-      <div className="text-center py-20 bg-slate-900/60 rounded-3xl border border-white/10 p-8 space-y-4">
+      <div className="text-center py-20 bg-slate-900/60 rounded-3xl border border-white/10 p-8 space-y-4 page-enter">
         <h2 className="text-xl font-bold text-white">Destination not found</h2>
         <button
           onClick={() => navigateTo('explore')}
-          className="bg-teal-500 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs cursor-pointer"
+          className="btn-primary !py-2.5 !px-5 !text-xs"
         >
           Return to Explore
         </button>
@@ -54,12 +54,12 @@ export const DestinationDetailsPage: React.FC = () => {
     : 'Free';
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 page-enter">
       {/* Back Navigation Bar & Quick Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={() => navigateTo('explore')}
-          className="flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-teal-400 bg-white/5 hover:bg-white/10 px-3.5 py-2 rounded-xl border border-white/10 transition-colors cursor-pointer"
+          className="btn-secondary !py-2 !px-3.5 !text-xs flex items-center gap-2"
         >
           <span>←</span> Back to Explore
         </button>
@@ -68,7 +68,7 @@ export const DestinationDetailsPage: React.FC = () => {
           {/* Ask AI Concierge Button */}
           <button
             onClick={() => openChatWithPrompt(`Tell me the best time to visit ${selectedDestination.name}, how to avoid crowds, and what to eat nearby.`, selectedDestination.name)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 transition-all cursor-pointer shadow-md shadow-teal-500/10"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition-all cursor-pointer shadow-md shadow-indigo-500/10 active:scale-95"
           >
             <span>🤖 Ask AI About This Spot</span>
           </button>
@@ -89,7 +89,7 @@ export const DestinationDetailsPage: React.FC = () => {
               navigateTo('ai-planner', { prefillDestination: selectedDestination.name });
               showToast(`Pre-filled "${selectedDestination.name}" into AI Trip Planner!`, 'success');
             }}
-            className="bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold shadow-lg shadow-teal-500/20 transition-all cursor-pointer flex items-center gap-1.5"
+            className="btn-primary !py-2 !px-4 !text-xs flex items-center gap-1.5"
           >
             <span>✨ Add to Trip Planner</span>
           </button>
@@ -108,7 +108,7 @@ export const DestinationDetailsPage: React.FC = () => {
 
           {/* Top Overlays */}
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-            <span className="bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-teal-300 border border-teal-500/30">
+            <span className="bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-cyan-300 border border-cyan-500/30">
               {selectedDestination.category}
             </span>
             <CrowdBadge
@@ -148,7 +148,7 @@ export const DestinationDetailsPage: React.FC = () => {
                 key={idx}
                 onClick={() => setActiveImageTab(idx)}
                 className={`w-16 h-12 rounded-xl overflow-hidden border-2 transition-all flex-shrink-0 cursor-pointer ${
-                  activeImageTab === idx ? 'border-teal-400 scale-105 shadow-md shadow-teal-500/30' : 'border-white/15 opacity-60 hover:opacity-100'
+                  activeImageTab === idx ? 'border-indigo-400 scale-105 shadow-md shadow-indigo-500/30' : 'border-white/15 opacity-60 hover:opacity-100'
                 }`}
               >
                 <img src={img} alt="thumb" className="w-full h-full object-cover" />
@@ -170,7 +170,7 @@ export const DestinationDetailsPage: React.FC = () => {
                 {selectedDestination.entryFee}
               </p>
               {preferredCurrency !== 'INR' && entryNumeric > 0 && (
-                <span className="text-[10px] font-mono text-teal-400">
+                <span className="text-[10px] font-mono text-cyan-400">
                   ≈ {entryConverted}
                 </span>
               )}
@@ -202,7 +202,7 @@ export const DestinationDetailsPage: React.FC = () => {
           {/* Description & Cultural Background */}
           <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <span className="text-teal-400">📖</span> About This Destination
+              <span className="text-indigo-400">📖</span> About This Destination
             </h3>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               {selectedDestination.longDescription || selectedDestination.description}
@@ -210,8 +210,8 @@ export const DestinationDetailsPage: React.FC = () => {
 
             {/* Smart Tip Callout */}
             {selectedDestination.smartTip && (
-              <div className="p-4 bg-teal-500/10 border border-teal-500/30 rounded-2xl space-y-1">
-                <span className="text-[10px] font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-4 bg-indigo-500/10 border border-indigo-500/30 rounded-2xl space-y-1">
+                <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
                   <span>💡</span> SmartTour AI Insider Tip
                 </span>
                 <p className="text-xs text-slate-200 leading-relaxed">
@@ -243,7 +243,7 @@ export const DestinationDetailsPage: React.FC = () => {
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <span>🏨</span> Suggested Nearby Hotels & Stays
                 </h3>
-                <span className="text-[10px] text-teal-400 font-semibold">Verified Properties</span>
+                <span className="text-[10px] text-cyan-400 font-semibold">Verified Properties</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -256,7 +256,7 @@ export const DestinationDetailsPage: React.FC = () => {
                   return (
                     <div
                       key={hotel.id}
-                      className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-3.5 flex gap-3.5 items-center shadow-lg hover:border-teal-500/40 transition-colors"
+                      className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-3.5 flex gap-3.5 items-center shadow-lg hover:border-indigo-500/40 card-interactive transition-colors"
                     >
                       <img
                         src={hotel.image}
@@ -264,7 +264,7 @@ export const DestinationDetailsPage: React.FC = () => {
                         className="w-20 h-20 rounded-xl object-cover"
                       />
                       <div className="flex-1 min-w-0">
-                        <span className="text-[9px] font-bold text-teal-300 bg-teal-500/15 px-2 py-0.5 rounded-full border border-teal-500/30 inline-block mb-1">
+                        <span className="text-[9px] font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded-full border border-cyan-500/30 inline-block mb-1">
                           {hotel.tag}
                         </span>
                         <h4 className="text-xs font-bold text-white truncate">{hotel.name}</h4>
@@ -305,17 +305,17 @@ export const DestinationDetailsPage: React.FC = () => {
                 {selectedDestination.restaurants.map(rest => (
                   <div
                     key={rest.id}
-                    className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-4 space-y-2 shadow-lg"
+                    className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-4 space-y-2 shadow-lg card-interactive"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h4 className="text-xs font-bold text-white">{rest.name}</h4>
-                        <p className="text-[10px] text-teal-300">{rest.cuisine}</p>
+                        <p className="text-[10px] text-cyan-300">{rest.cuisine}</p>
                       </div>
                       <span className="text-amber-300 text-xs font-bold">⭐ {rest.rating}</span>
                     </div>
                     <div className="p-2.5 bg-slate-950/40 rounded-xl border border-white/5 text-[11px] text-slate-200">
-                      <strong className="text-teal-400">Specialty:</strong> {rest.specialty}
+                      <strong className="text-cyan-400">Specialty:</strong> {rest.specialty}
                     </div>
                     <div className="flex justify-between text-[10px] text-slate-400 pt-1">
                       <span>📍 {rest.distance}</span>
@@ -334,7 +334,7 @@ export const DestinationDetailsPage: React.FC = () => {
           <div className="bg-slate-900/70 backdrop-blur-2xl rounded-3xl border border-white/15 p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <span className="text-teal-400">🛡️</span> Live Crowd Analysis
+                <span className="text-cyan-400">🛡️</span> Live Crowd Analysis
               </h3>
               <CrowdBadge level={selectedDestination.currentCrowdLevel} score={selectedDestination.currentCrowdScore} showScore />
             </div>
@@ -349,7 +349,7 @@ export const DestinationDetailsPage: React.FC = () => {
               <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-white/5 border border-white/10">
                 <span className="text-base">⏰</span>
                 <div>
-                  <strong className="text-teal-300 block text-[11px]">Best Visiting Window</strong>
+                  <strong className="text-cyan-300 block text-[11px]">Best Visiting Window</strong>
                   <span className="text-slate-200 text-xs">{selectedDestination.bestTimeToVisit}</span>
                 </div>
               </div>
@@ -365,7 +365,7 @@ export const DestinationDetailsPage: React.FC = () => {
 
             <button
               onClick={() => navigateTo('crowd-escape', { destinationId: selectedDestination.id })}
-              className="w-full py-3 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-teal-500/20 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full btn-primary !py-3 !text-xs !uppercase !tracking-wider flex items-center justify-center gap-2"
             >
               <span>🛡️ Check Crowd Escape Route</span>
             </button>
@@ -398,7 +398,7 @@ export const DestinationDetailsPage: React.FC = () => {
             <h3 className="text-xl font-bold text-white">Nearby Attractions & Excursions</h3>
             <button
               onClick={() => navigateTo('explore')}
-              className="text-teal-400 text-xs font-bold hover:text-teal-300 cursor-pointer"
+              className="text-cyan-400 text-xs font-bold hover:text-cyan-300 cursor-pointer"
             >
               View All →
             </button>

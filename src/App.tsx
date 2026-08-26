@@ -71,7 +71,9 @@ const AppContent: React.FC = () => {
           <Navbar />
 
           <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto">
-            {renderCurrentPage()}
+            <div key={currentPage} className="page-enter">
+              {renderCurrentPage()}
+            </div>
           </main>
 
           <Footer />

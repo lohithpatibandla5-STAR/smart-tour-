@@ -27,11 +27,11 @@ export const FamousRoutesSection: React.FC = () => {
       case 'Moderate Highway':
         return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
       case 'Challenging Mountain':
-        return 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+        return 'bg-violet-500/20 text-violet-300 border-violet-500/40';
       case 'Coastal Cruise':
         return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
       default:
-        return 'bg-teal-500/20 text-teal-300 border-teal-500/40';
+        return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40';
     }
   };
 
@@ -40,7 +40,7 @@ export const FamousRoutesSection: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-xl p-6 rounded-3xl border border-white/10 shadow-xl">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
             <span>🛣️</span>
             <span>All-India Famous Road Trips & Heritage Highways</span>
           </div>
@@ -64,7 +64,7 @@ export const FamousRoutesSection: React.FC = () => {
               }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 selectedRegion === region
-                  ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+                  ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-bold shadow-md shadow-indigo-500/25 border border-indigo-400/30'
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
               }`}
             >
@@ -92,9 +92,9 @@ export const FamousRoutesSection: React.FC = () => {
                     setActiveRouteId(route.id);
                     setExpandedStopIndex(0);
                   }}
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group ${
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group card-interactive ${
                     isSelected
-                      ? 'bg-gradient-to-r from-teal-950/70 to-slate-900 border-teal-500/60 shadow-xl shadow-teal-950/50 ring-1 ring-teal-500/40'
+                      ? 'bg-gradient-to-r from-indigo-950/70 to-slate-900 border-indigo-500/60 shadow-xl shadow-indigo-950/50 ring-1 ring-indigo-500/40'
                       : 'bg-slate-900/60 hover:bg-slate-900/90 border-white/10 hover:border-white/20'
                   }`}
                 >
@@ -115,7 +115,7 @@ export const FamousRoutesSection: React.FC = () => {
                         </span>
                       </div>
 
-                      <h3 className={`text-sm font-bold truncate ${isSelected ? 'text-teal-300' : 'text-white'}`}>
+                      <h3 className={`text-sm font-bold truncate ${isSelected ? 'text-cyan-300' : 'text-white'}`}>
                         {route.title}
                       </h3>
 
@@ -126,7 +126,7 @@ export const FamousRoutesSection: React.FC = () => {
                       <div className="flex items-center gap-3 text-[10px] text-slate-400 font-medium pt-0.5">
                         <span>📏 {route.distanceKm} km</span>
                         <span>⏱️ {route.idealDurationDays} Days</span>
-                        <span className="text-teal-400 font-semibold">{route.stops.length} Stops</span>
+                        <span className="text-cyan-400 font-semibold">{route.stops.length} Stops</span>
                       </div>
                     </div>
                   </div>
@@ -150,7 +150,7 @@ export const FamousRoutesSection: React.FC = () => {
 
               <div className="relative z-20 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-teal-500 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">
                     {activeRoute.region} India
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
@@ -182,7 +182,7 @@ export const FamousRoutesSection: React.FC = () => {
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-bold uppercase">Best Season</p>
-                <p className="text-xs sm:text-sm font-black text-teal-300 truncate">{activeRoute.bestSeason}</p>
+                <p className="text-xs sm:text-sm font-black text-cyan-300 truncate">{activeRoute.bestSeason}</p>
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-bold uppercase">Crowd Score</p>
@@ -209,7 +209,7 @@ export const FamousRoutesSection: React.FC = () => {
                 <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                   Checkpoint Itinerary ({activeRoute.stops.length} Scenic Stops)
                 </h4>
-                <span className="text-[10px] text-teal-400 font-medium">Click stops to inspect</span>
+                <span className="text-[10px] text-cyan-400 font-medium">Click stops to inspect</span>
               </div>
 
               <div className="space-y-2.5">
@@ -221,13 +221,13 @@ export const FamousRoutesSection: React.FC = () => {
                       onClick={() => setExpandedStopIndex(isExpanded ? -1 : index)}
                       className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                         isExpanded
-                          ? 'bg-slate-800/80 border-teal-500/40 shadow-lg'
+                          ? 'bg-slate-800/80 border-indigo-500/40 shadow-lg'
                           : 'bg-white/5 hover:bg-white/10 border-white/10'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full bg-teal-500 text-slate-950 font-black text-xs flex items-center justify-center flex-shrink-0">
+                          <div className="w-6 h-6 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0">
                             {stop.stopNumber}
                           </div>
                           <div>
@@ -235,7 +235,7 @@ export const FamousRoutesSection: React.FC = () => {
                               {stop.name}
                             </p>
                             <p className="text-[10px] text-slate-300">
-                              📍 {stop.location} • Ideal: <strong className="text-teal-300">{stop.bestTimeOfDay}</strong>
+                              📍 {stop.location} • Ideal: <strong className="text-cyan-300">{stop.bestTimeOfDay}</strong>
                             </p>
                           </div>
                         </div>
@@ -258,7 +258,7 @@ export const FamousRoutesSection: React.FC = () => {
 
                       {/* Expanded Content */}
                       {isExpanded && (
-                        <div className="mt-3 pt-3 border-t border-white/10 space-y-2.5 animate-fade-in">
+                        <div className="mt-3 pt-3 border-t border-white/10 space-y-2.5 page-enter">
                           <div className="flex flex-col sm:flex-row gap-3">
                             <img
                               src={stop.image}
@@ -273,7 +273,7 @@ export const FamousRoutesSection: React.FC = () => {
                                 ⏳ Recommended duration: <strong className="text-white">{stop.recommendedDuration}</strong>
                               </p>
                               {stop.proTip && (
-                                <p className="text-[11px] text-teal-300 italic">
+                                <p className="text-[11px] text-cyan-300 italic">
                                   💡 <strong>Tip:</strong> {stop.proTip}
                                 </p>
                               )}
@@ -291,7 +291,7 @@ export const FamousRoutesSection: React.FC = () => {
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => handlePlanRoute(activeRoute)}
-                className="flex-1 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-black px-6 py-3.5 rounded-2xl text-xs sm:text-sm transition-all shadow-xl shadow-teal-500/20 flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 btn-primary !py-3.5 !text-xs sm:!text-sm flex items-center justify-center gap-2"
               >
                 <span>🚀</span>
                 <span>Auto-Plan This Route in AI Trip Planner</span>
@@ -299,7 +299,7 @@ export const FamousRoutesSection: React.FC = () => {
 
               <button
                 onClick={() => navigateTo('explore')}
-                className="px-5 py-3.5 bg-white/10 hover:bg-white/15 text-white font-semibold rounded-2xl text-xs sm:text-sm border border-white/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="btn-secondary !py-3.5 !px-5 !text-xs sm:!text-sm flex items-center justify-center gap-1.5"
               >
                 <span>🗺️</span>
                 <span>Explore Route Spots on Map</span>

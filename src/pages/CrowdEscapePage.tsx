@@ -7,18 +7,15 @@ import { CrowdIndicator } from '../components/CrowdIndicator';
 import { DestinationMap } from '../components/DestinationMap';
 
 export const CrowdEscapePage: React.FC = () => {
-  const { selectedDestinationId, setSelectedDestinationId, navigateTo, simulatedHour, setSimulatedHour, showToast } = useApp();
-  const [currentSelectedId, setCurrentSelectedId] = useState<string>(selectedDestinationId || 'tirumala-temple');
+  const { selectedDestinationId, setSelectedDestinationId, navigateTo, simulatedHour, showToast } = useApp();
+  const [currentSelectedId, setCurrentSelectedId] = useState<string>(selectedDestinationId || 'tokyo-shinjuku');
   const [analysis, setAnalysis] = useState<CrowdAnalysisResult | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
 
   useEffect(() => {
-    setIsAnalyzing(true);
     const timer = setTimeout(() => {
       const res = analyzeDestinationCrowd(currentSelectedId, simulatedHour);
       setAnalysis(res);
-      setIsAnalyzing(false);
-    }, 200);
+    }, 150);
     return () => clearTimeout(timer);
   }, [currentSelectedId, simulatedHour]);
 
@@ -32,7 +29,7 @@ export const CrowdEscapePage: React.FC = () => {
   const currentDest = analysis?.destination || DESTINATIONS_DATA[0];
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 page-enter">
       {/* Page Header */}
       <div className="bg-slate-900/70 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border border-white/10 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -44,23 +41,23 @@ export const CrowdEscapePage: React.FC = () => {
             Crowd Escape Radar
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-            Real-time footfall forecasting, queue bottleneck detection, and automatic uncrowded alternative recommendations.
+            Real-time footfall forecasting, queue bottleneck detection, and automatic uncrowded alternative recommendations across global tourist hubs.
           </p>
         </div>
 
         {/* Quick Destination Switcher Dropdown */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-950/70 p-2.5 rounded-2xl border border-white/15">
-          <label htmlFor="destination-select" className="text-xs font-bold text-teal-400 whitespace-nowrap pl-1">Inspect Spot:</label>
+          <label htmlFor="destination-select" className="text-xs font-bold text-cyan-400 whitespace-nowrap pl-1">Inspect Spot:</label>
           <select
             id="destination-select"
             value={currentSelectedId}
             onChange={(e) => handleSelectDestination(e.target.value)}
             aria-label="Select destination to inspect crowd"
-            className="bg-slate-900 border border-white/20 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
+            className="bg-slate-900 border border-white/20 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
           >
             {DESTINATIONS_DATA.map(d => (
               <option key={d.id} value={d.id}>
-                {d.name} ({d.city})
+                {d.flagEmoji ? `${d.flagEmoji} ` : ''}{d.name} ({d.city})
               </option>
             ))}
           </select>
@@ -76,14 +73,14 @@ export const CrowdEscapePage: React.FC = () => {
               {/* Venue Title & Status Badge */}
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-white/10">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-teal-400 uppercase tracking-widest">
+                  <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">
                     Selected Destination
                   </span>
                   <h2 className="text-xl sm:text-2xl font-black text-white">
                     {currentDest.name}
                   </h2>
                   <p className="text-xs text-slate-300">
-                    📍 {currentDest.city}, {currentDest.state} • Category: <strong className="text-white">{currentDest.category}</strong>
+                    📍 {currentDest.city}, {currentDest.country || currentDest.state} • Category: <strong className="text-white">{currentDest.category}</strong>
                   </p>
                 </div>
 
@@ -130,7 +127,7 @@ export const CrowdEscapePage: React.FC = () => {
               {/* Peak Hours & Best Timing Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 bg-slate-950/40 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-[10px] text-teal-400 font-bold uppercase tracking-wider block">
+                  <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider block">
                     🟢 Recommended Visiting Window
                   </span>
                   <p className="text-xs font-semibold text-white">
@@ -149,7 +146,7 @@ export const CrowdEscapePage: React.FC = () => {
                     {currentDest.peakVisitingHours}
                   </p>
                   <p className="text-[10px] text-slate-400">
-                    High footfall and parking bottlenecks.
+                    High footfall and ticketing bottlenecks.
                   </p>
                 </div>
               </div>
@@ -159,9 +156,9 @@ export const CrowdEscapePage: React.FC = () => {
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <span>🗺️</span> Google Maps Route & Nearby Alternatives
+                  <span>🗺️</span> Interactive Map & Alternatives
                 </h3>
-                <span className="text-[10px] text-teal-300 font-medium">
+                <span className="text-[10px] text-cyan-300 font-medium">
                   Green pins (🌿) represent low-crowd alternative spots
                 </span>
               </div>
@@ -183,14 +180,14 @@ export const CrowdEscapePage: React.FC = () => {
             <div className="bg-slate-900/70 backdrop-blur-2xl rounded-3xl border border-white/15 p-6 shadow-2xl space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-teal-400 uppercase tracking-widest">
+                  <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest">
                     Smart Route Optimizer
                   </span>
                   <h3 className="text-base sm:text-lg font-bold text-white">
                     Recommended Alternatives
                   </h3>
                 </div>
-                <span className="px-2.5 py-1 bg-teal-500/15 border border-teal-500/30 text-teal-300 rounded-full text-[10px] font-bold">
+                <span className="px-2.5 py-1 bg-indigo-500/20 border border-indigo-500/40 text-cyan-300 rounded-full text-[10px] font-bold">
                   {analysis.alternatives.length} Suggested
                 </span>
               </div>
@@ -204,7 +201,7 @@ export const CrowdEscapePage: React.FC = () => {
                 {analysis.alternatives.map((alt, idx) => (
                   <div
                     key={alt.destinationId || idx}
-                    className="p-4 bg-white/5 rounded-2xl border border-white/10 hover:border-teal-500/50 transition-all space-y-3 group shadow-lg"
+                    className="p-4 bg-white/5 rounded-2xl border border-white/10 hover:border-indigo-500/50 card-interactive space-y-3 group shadow-lg"
                   >
                     <div className="flex items-start gap-3.5">
                       <img
@@ -214,7 +211,7 @@ export const CrowdEscapePage: React.FC = () => {
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
-                          <h4 className="text-sm font-bold text-white group-hover:text-teal-300 transition-colors truncate">
+                          <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
                             {alt.name}
                           </h4>
                           <CrowdBadge level={alt.crowdLevel} score={alt.crowdPercentage} showScore size="sm" />
@@ -235,13 +232,13 @@ export const CrowdEscapePage: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleSelectDestination(alt.destinationId)}
-                          className="text-[11px] font-bold text-teal-400 hover:text-teal-300 bg-teal-500/10 hover:bg-teal-500/20 px-2.5 py-1 rounded-lg border border-teal-500/30 transition-colors cursor-pointer"
+                          className="btn-primary !py-1 !px-2.5 !text-[11px]"
                         >
                           Switch Here ➔
                         </button>
                         <button
                           onClick={() => navigateTo('destination-details', { destinationId: alt.destinationId })}
-                          className="text-[11px] font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 px-2 py-1 rounded-lg border border-white/10 transition-colors cursor-pointer"
+                          className="btn-secondary !py-1 !px-2.5 !text-[11px]"
                         >
                           Details
                         </button>
@@ -258,13 +255,13 @@ export const CrowdEscapePage: React.FC = () => {
                     navigateTo('ai-planner', { prefillDestination: currentDest.name });
                     showToast(`Loaded "${currentDest.name}" into AI Trip Planner with Crowd Shield!`, 'success');
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider rounded-2xl transition-all shadow-lg shadow-teal-500/20 cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full btn-primary !py-3 !text-xs !uppercase !tracking-wider flex items-center justify-center gap-1.5"
                 >
                   <span>🤖 Build Crowd-Optimized Itinerary</span>
                 </button>
                 <button
                   onClick={() => navigateTo('destination-details', { destinationId: currentDest.id })}
-                  className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-2xl border border-white/15 transition-colors cursor-pointer"
+                  className="w-full btn-secondary !py-2.5 !text-xs"
                 >
                   View Full {currentDest.name} Guide
                 </button>

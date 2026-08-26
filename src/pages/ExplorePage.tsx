@@ -4,10 +4,9 @@ import { DESTINATIONS_DATA, CATEGORIES, REGIONS } from '../data/destinationsData
 import { DestinationCard } from '../components/DestinationCard';
 import { DestinationMap } from '../components/DestinationMap';
 import { FamousRoutesSection } from '../components/FamousRoutesSection';
-import { CrowdLevel } from '../types';
 
 export const ExplorePage: React.FC = () => {
-  const { searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, navigateTo } = useApp();
+  const { searchQuery, setSearchQuery, selectedCategory, setSelectedCategory } = useApp();
   const [activeTab, setActiveTab] = useState<'destinations' | 'routes'>('destinations');
   const [selectedRegion, setSelectedRegion] = useState<string>('All');
   const [crowdFilter, setCrowdFilter] = useState<string>('all');
@@ -67,7 +66,7 @@ export const ExplorePage: React.FC = () => {
       return dest.rating >= 4.8;
     }
     if (presetFilter === 'budget') {
-      return dest.entryFee.toLowerCase().includes('free') || dest.entryFee.includes('₹20') || dest.entryFee.includes('₹25') || dest.entryFee.includes('₹40');
+      return dest.entryFee.toLowerCase().includes('free') || dest.entryFee.includes('₹20') || dest.entryFee.includes('₹25') || dest.entryFee.includes('₹40') || dest.entryFee.includes('$0') || dest.entryFee.includes('€0');
     }
 
     return true;
@@ -83,7 +82,7 @@ export const ExplorePage: React.FC = () => {
       {/* Page Header with Main Tab Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-xl p-6 rounded-3xl border border-white/10 shadow-xl">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold mb-2">
             <span>🗺️</span> Destination & Route Explorer
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
@@ -100,7 +99,7 @@ export const ExplorePage: React.FC = () => {
             onClick={() => setActiveTab('destinations')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'destinations'
-                ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20 font-black'
+                ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white shadow-md shadow-indigo-500/25 font-black'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -110,7 +109,7 @@ export const ExplorePage: React.FC = () => {
             onClick={() => setActiveTab('routes')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'routes'
-                ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20 font-black'
+                ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white shadow-md shadow-indigo-500/25 font-black'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -130,9 +129,9 @@ export const ExplorePage: React.FC = () => {
               <button
                 key={reg.id}
                 onClick={() => setSelectedRegion(reg.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
                   selectedRegion === reg.id
-                    ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 shadow-md shadow-teal-500/25 font-black'
+                    ? 'bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25 font-black'
                     : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white border border-white/10'
                 }`}
               >
@@ -151,7 +150,7 @@ export const ExplorePage: React.FC = () => {
                   onClick={() => setPresetFilter(p.id)}
                   className={`px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${
                     presetFilter === p.id
-                      ? 'bg-teal-500/20 border-teal-500/50 text-teal-300 shadow-md'
+                      ? 'bg-indigo-500/25 border-indigo-500/60 text-indigo-200 shadow-md shadow-indigo-500/15'
                       : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -161,12 +160,12 @@ export const ExplorePage: React.FC = () => {
             </div>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center gap-2 bg-slate-950/70 p-1 rounded-2xl border border-white/15 self-start sm:self-auto">
+            <div className="flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-2xl border border-white/15 self-start sm:self-auto">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -176,7 +175,7 @@ export const ExplorePage: React.FC = () => {
                 onClick={() => setViewMode('map')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   viewMode === 'map'
-                    ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -195,7 +194,7 @@ export const ExplorePage: React.FC = () => {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
                     selectedCategory === cat.id
-                      ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20'
+                      ? 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-500/25 border border-indigo-400/30'
                       : 'bg-slate-950/40 text-slate-300 hover:text-white border border-white/10'
                   }`}
                 >
@@ -244,7 +243,7 @@ export const ExplorePage: React.FC = () => {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="bg-slate-950/70 border border-white/15 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
+                  className="bg-slate-950/70 border border-white/15 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
                 >
                   <option value="rating">⭐ Highest Rated</option>
                   <option value="crowd_asc">🟢 Lowest Crowd First</option>
@@ -269,7 +268,7 @@ export const ExplorePage: React.FC = () => {
           {viewMode === 'map' ? (
             <div className="space-y-4">
               <DestinationMap heightClass="h-[520px]" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {filteredDestinations.map(dest => (
                   <DestinationCard key={dest.id} destination={dest} />
                 ))}
@@ -295,7 +294,7 @@ export const ExplorePage: React.FC = () => {
                   setCrowdFilter('all');
                   setPresetFilter('all');
                 }}
-                className="px-4 py-2 bg-teal-500 text-slate-950 font-bold text-xs rounded-xl hover:bg-teal-400 transition-colors cursor-pointer"
+                className="btn-primary !py-2 !px-4 !text-xs"
               >
                 Reset All Filters
               </button>
