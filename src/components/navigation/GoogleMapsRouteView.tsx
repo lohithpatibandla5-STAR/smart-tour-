@@ -1,7 +1,7 @@
 // Source: Google Maps Platform Code Assist
 import React, { useEffect, useRef } from 'react';
 import { Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
-import { LatLngCoord, Destination } from '../../types';
+import { LatLngCoord, Destination, TravelMode } from '../../types';
 import { MapPin, Navigation, Sparkles } from 'lucide-react';
 
 interface GoogleMapsRouteViewProps {
@@ -12,32 +12,50 @@ interface GoogleMapsRouteViewProps {
   routeCoordinates: LatLngCoord[];
   recenterTrigger: number;
   isTracking: boolean;
+  travelMode?: TravelMode;
 }
 
-// Sub-component to manage Road Route Polyline using Google Maps JS API
-const RoutePolylineLayer: React.FC<{ coordinates: LatLngCoord[] }> = ({ coordinates }) => {
+// Sub-component to manage Route Polyline using Google Maps JS API
+const RoutePolylineLayer: React.FC<{ coordinates: LatLngCoord[]; travelMode?: TravelMode }> = ({
+  coordinates,
+  travelMode = 'DRIVE'
+}) => {
   const map = useMap();
 
   useEffect(() => {
     if (!map || !coordinates || coordinates.length < 2) return;
+
+    const getModeStroke = (mode?: string | TravelMode) => {
+      switch (mode) {
+        case 'FLIGHT': return { color: '#a855f7', weight: 5, casing: 7 };
+        case 'RAIL': return { color: '#f59e0b', weight: 5, casing: 7 };
+        case 'BUS': return { color: '#06b6d4', weight: 6, casing: 8 };
+        case 'BICYCLE': return { color: '#84cc16', weight: 5, casing: 7 };
+        case 'WALK': return { color: '#10b981', weight: 5, casing: 7 };
+        case 'DRIVE':
+        default: return { color: '#3b82f6', weight: 6, casing: 8 };
+      }
+    };
+
+    const strokeConfig = getModeStroke(travelMode);
 
     // Glowing border outline for high contrast against terrain and dark tiles
     const casingPolyline = new google.maps.Polyline({
       path: coordinates,
       geodesic: true,
       strokeColor: '#0f172a',
-      strokeOpacity: 0.8,
-      strokeWeight: 8,
+      strokeOpacity: 0.85,
+      strokeWeight: strokeConfig.casing,
       map
     });
 
-    // Primary route polyline following actual roads
+    // Primary route polyline
     const roadPolyline = new google.maps.Polyline({
       path: coordinates,
       geodesic: true,
-      strokeColor: '#10b981', // Emerald road route
+      strokeColor: strokeConfig.color,
       strokeOpacity: 0.95,
-      strokeWeight: 5,
+      strokeWeight: strokeConfig.weight,
       map
     });
 
@@ -45,7 +63,7 @@ const RoutePolylineLayer: React.FC<{ coordinates: LatLngCoord[] }> = ({ coordina
       casingPolyline.setMap(null);
       roadPolyline.setMap(null);
     };
-  }, [map, coordinates]);
+  }, [map, coordinates, travelMode]);
 
   return null;
 };
@@ -104,7 +122,8 @@ export const GoogleMapsRouteView: React.FC<GoogleMapsRouteViewProps> = ({
   destination,
   routeCoordinates,
   recenterTrigger,
-  isTracking
+  isTracking,
+  travelMode = 'DRIVE'
 }) => {
   const defaultCenter = userLocation || (destination ? { lat: destination.lat, lng: destination.lng } : { lat: 20.5937, lng: 78.9629 });
 
@@ -125,8 +144,10 @@ export const GoogleMapsRouteView: React.FC<GoogleMapsRouteViewProps> = ({
           gestureHandling: 'greedy'
         }}
       >
-        {/* Real-Time Road Route Polyline */}
-        {routeCoordinates.length > 0 && <RoutePolylineLayer coordinates={routeCoordinates} />}
+        {/* Real-Time Road / Walking Route Polyline */}
+        {routeCoordinates.length > 0 && (
+          <RoutePolylineLayer coordinates={routeCoordinates} travelMode={travelMode} />
+        )}
 
         {/* Dynamic Bounds Fitter */}
         <MapBoundsFitter

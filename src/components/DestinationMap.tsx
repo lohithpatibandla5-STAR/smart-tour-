@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { Destination, AlternativePlace, LatLngCoord, RouteStep } from '../types';
+import { Destination, AlternativePlace, LatLngCoord, RouteStep, TravelMode } from '../types';
 import { DESTINATIONS_DATA } from '../data/destinationsData';
 import {
   getMapsApiKey,
@@ -73,7 +73,7 @@ export const DestinationMap: React.FC<DestinationMapProps> = ({
   const [totalDurationFormatted, setTotalDurationFormatted] = useState<string>('');
   const [steps, setSteps] = useState<RouteStep[]>([]);
   const [routingSource, setRoutingSource] = useState<string>('google-routes');
-  const [travelMode, setTravelMode] = useState<'DRIVE' | 'WALK' | 'BICYCLE'>('DRIVE');
+  const [travelMode, setTravelMode] = useState<TravelMode>('DRIVE');
 
   // Status & Error states
   const [status, setStatus] = useState<
@@ -259,7 +259,22 @@ export const DestinationMap: React.FC<DestinationMapProps> = ({
       computeRoute(userLocation, {
         lat: selectedDestination.lat,
         lng: selectedDestination.lng
-      });
+      }, travelMode);
+    }
+  };
+
+  // Immediate mode switch handler
+  const handleTravelModeChange = (mode: TravelMode) => {
+    setTravelMode(mode);
+    if (userLocation && selectedDestination) {
+      computeRoute(
+        userLocation,
+        {
+          lat: selectedDestination.lat,
+          lng: selectedDestination.lng
+        },
+        mode
+      );
     }
   };
 
@@ -294,7 +309,7 @@ export const DestinationMap: React.FC<DestinationMapProps> = ({
             isOffRoute={isOffRouteAlert}
             status={status}
             travelMode={travelMode}
-            onChangeTravelMode={setTravelMode}
+            onChangeTravelMode={handleTravelModeChange}
           />
         </div>
       </div>
@@ -334,6 +349,7 @@ export const DestinationMap: React.FC<DestinationMapProps> = ({
               routeCoordinates={routeCoordinates}
               recenterTrigger={recenterTrigger}
               isTracking={isTracking}
+              travelMode={travelMode}
             />
           </APIProvider>
         ) : (
@@ -345,6 +361,7 @@ export const DestinationMap: React.FC<DestinationMapProps> = ({
             routeCoordinates={routeCoordinates}
             recenterTrigger={recenterTrigger}
             isTracking={isTracking}
+            travelMode={travelMode}
           />
         )}
       </div>

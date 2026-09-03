@@ -49,7 +49,16 @@ You provide deep historical context, mythological lore, architectural wonders (D
 // Multi-turn Chat Endpoint
 app.post('/api/gemini/chat', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { messages, persona = 'concierge', model = 'gemini-3.5-flash', destinationContext } = req.body;
+    const {
+      messages,
+      persona = 'concierge',
+      model = 'gemini-3.8-flash',
+      destinationContext,
+      language,
+      userLocation,
+      travelPreferences,
+      conversationContext
+    } = req.body;
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       res.status(400).json({ error: 'Messages array is required' });
@@ -57,14 +66,51 @@ app.post('/api/gemini/chat', async (req: Request, res: Response): Promise<void> 
     }
 
     const ai = getGeminiClient();
-    const systemInstruction = (SYSTEM_INSTRUCTIONS[persona] || SYSTEM_INSTRUCTIONS.concierge) +
-      (destinationContext ? `\nCurrent destination context: ${destinationContext}` : '');
+
+    let systemInstruction = (SYSTEM_INSTRUCTIONS[persona] || SYSTEM_INSTRUCTIONS.concierge);
+
+    if (destinationContext) {
+      systemInstruction += `\nDestination Context: ${destinationContext}`;
+    }
+
+    if (userLocation && typeof userLocation.lat === 'number' && typeof userLocation.lng === 'number') {
+      systemInstruction += `\nUser's Current Location: Latitude ${userLocation.lat.toFixed(4)}, Longitude ${userLocation.lng.toFixed(4)}${userLocation.address ? ` (Near ${userLocation.address})` : ''}. If the user asks for attractions, food, hotels, or routes "near me" or "nearby", prioritize places closest to these coordinates.`;
+    }
+
+    if (travelPreferences && Array.isArray(travelPreferences) && travelPreferences.length > 0) {
+      systemInstruction += `\nUser Travel Preferences: ${travelPreferences.join(', ')}. Factor these preferences into your suggestions, pacing, dining, and accommodations.`;
+    }
+
+    if (conversationContext && typeof conversationContext === 'object') {
+      const ctxParts: string[] = [];
+      if (conversationContext.destination) ctxParts.push(`Target Destination: ${conversationContext.destination}`);
+      if (conversationContext.days) ctxParts.push(`Duration: ${conversationContext.days} days`);
+      if (conversationContext.budget) ctxParts.push(`Budget: ${conversationContext.budget}`);
+      if (conversationContext.travelers) ctxParts.push(`Travel Party: ${conversationContext.travelers}`);
+      if (conversationContext.previouslyDiscussedPlaces?.length) {
+        ctxParts.push(`Previously Discussed Places: ${conversationContext.previouslyDiscussedPlaces.join(', ')}`);
+      }
+      if (conversationContext.activeItinerary) {
+        ctxParts.push(`Current Itinerary Summary: ${conversationContext.activeItinerary.slice(0, 300)}...`);
+      }
+      if (ctxParts.length > 0) {
+        systemInstruction += `\nActive Conversation Memory:\n${ctxParts.join('\n')}\nMaintain full continuity across turns. When the user says "make it cheaper", "add historical places", "optimize route", "remove day 2", understand that "it" refers to this active itinerary, and update the plan accordingly without asking repetitive questions.`;
+      }
+    }
+
+    // Multilingual support
+    if (language && language !== 'auto' && language !== 'Auto Detect') {
+      systemInstruction += `\nCRITICAL LANGUAGE REQUIREMENT: The user has selected ${language}. You MUST respond entirely and fluently in ${language}. All explanations, itineraries, recommendations, and conversational text must be written naturally in ${language}.`;
+    } else {
+      systemInstruction += `\nLANGUAGE HANDLING: Detect the language of the user's latest query (e.g. Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi, Spanish, French, German, Japanese, Korean, Chinese, Arabic, or English) and reply fluently in the EXACT same language.`;
+    }
+
+    systemInstruction += `\nFormat responses cleanly with markdown bolding, bullet points, and emojis. When recommending places, state their recognized names clearly (e.g. Charminar, Golconda Fort, Araku Valley). When generating a day-by-day plan, format headers clearly as "Day 1:", "Day 2:", etc.`;
 
     // If Gemini API Key is configured, use real Gemini SDK
     if (ai) {
-      const selectedModel = ['gemini-3.1-pro-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'].includes(model)
-        ? model
-        : 'gemini-3.5-flash';
+      const allowedModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-pro-preview', 'gemini-3.1-flash-lite'];
+      const selectedModel = allowedModels.includes(model) ? model : 'gemini-3.8-flash';
 
       // Format conversation turns for the SDK
       const contents = messages.map((m: { role: string; text: string }) => ({
@@ -72,18 +118,43 @@ app.post('/api/gemini/chat', async (req: Request, res: Response): Promise<void> 
         parts: [{ text: m.text }]
       }));
 
-      const response = await ai.models.generateContent({
-        model: selectedModel,
-        contents,
-        config: {
-          systemInstruction,
-          temperature: 0.7
-        }
-      });
+      try {
+        const response = await ai.models.generateContent({
+          model: selectedModel,
+          contents,
+          config: {
+            systemInstruction,
+            temperature: 0.7
+          }
+        });
 
-      const reply = response.text || "I'm here to assist you with your SmartTour travel plans!";
-      res.json({ reply, modelUsed: selectedModel });
-      return;
+        const reply = response.text || "I'm here to assist you with your SmartTour travel plans!";
+        res.json({ reply, modelUsed: selectedModel });
+        return;
+      } catch (geminiError: any) {
+        console.warn(`Primary model ${selectedModel} encountered error, trying fallback model...`, geminiError?.message || geminiError);
+        try {
+          // Attempt fallback model
+          const fallbackModelName = selectedModel === 'gemini-3.8-flash' ? 'gemini-2.5-flash' : 'gemini-3.8-flash';
+          const fallbackResp = await ai.models.generateContent({
+            model: fallbackModelName,
+            contents,
+            config: {
+              systemInstruction,
+              temperature: 0.7
+            }
+          });
+          const reply = fallbackResp.text || "I'm here to assist you with your SmartTour travel plans!";
+          res.json({ reply, modelUsed: fallbackModelName });
+          return;
+        } catch (secondaryError: any) {
+          console.warn('Fallback model also encountered error, using smart local fallback engine:', secondaryError?.message || secondaryError);
+          const lastUserMessage = messages[messages.length - 1]?.text || '';
+          const fallbackReply = generateSmartFallbackReply(lastUserMessage, persona, destinationContext);
+          res.json({ reply: fallbackReply, modelUsed: 'SmartTour Offline Travel Engine' });
+          return;
+        }
+      }
     }
 
     // Fallback if API key is not yet set in environment
@@ -92,9 +163,11 @@ app.post('/api/gemini/chat', async (req: Request, res: Response): Promise<void> 
     res.json({ reply: fallbackReply, modelUsed: `${model} (Simulated)` });
   } catch (error: any) {
     console.error('Error in /api/gemini/chat:', error);
-    res.status(500).json({
-      error: 'Failed to generate response',
-      details: error?.message || 'Unknown error'
+    const lastUserMessage = req.body?.messages?.[req.body?.messages?.length - 1]?.text || '';
+    const fallbackReply = generateSmartFallbackReply(lastUserMessage, req.body?.persona, req.body?.destinationContext);
+    res.json({
+      reply: fallbackReply,
+      modelUsed: 'SmartTour Offline Travel Engine'
     });
   }
 });
@@ -308,41 +381,275 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
       return;
     }
 
+    // Special Mode: FLIGHT (Direct Aviation Corridors & Flight Paths)
+    if (travelMode === 'FLIGHT') {
+      const dLat = (destination.lat - origin.lat) * (Math.PI / 180);
+      const dLng = (destination.lng - origin.lng) * (Math.PI / 180);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(origin.lat * (Math.PI / 180)) *
+          Math.cos(destination.lat * (Math.PI / 180)) *
+          Math.sin(dLng / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const flightDistKm = Math.max(1, Math.round(6371 * c * 10) / 10);
+      const flightDistMeters = Math.round(flightDistKm * 1000);
+
+      // Airliner cruise: ~780 km/h (~4.6 s/km) + airport check-in, security & taxiing buffer
+      const airportBufferSecs = flightDistKm < 250 ? 2700 : 4500; // 45 min for short hops, 75 min standard
+      const cruiseSecs = Math.round(flightDistKm * 4.62);
+      const durationSecs = Math.max(3000, cruiseSecs + airportBufferSecs);
+
+      // Great-circle geodesic flight waypoints with parabolic altitude curve
+      const numPoints = 30;
+      const flightCoords: Array<{ lat: number; lng: number }> = [];
+      for (let i = 0; i <= numPoints; i++) {
+        const f = i / numPoints;
+        // Parabolic arc displacement for visual aviation flight corridor
+        const arc = Math.sin(f * Math.PI) * 0.035 * Math.min(1.5, flightDistKm / 300);
+        flightCoords.push({
+          lat: origin.lat + (destination.lat - origin.lat) * f + arc,
+          lng: origin.lng + (destination.lng - origin.lng) * f + arc * 0.4
+        });
+      }
+
+      const distFormatted = flightDistKm >= 1 ? `${flightDistKm} km` : `${flightDistMeters} m`;
+      const durFormatted = durationSecs >= 3600
+        ? `${Math.floor(durationSecs / 3600)} hr ${Math.round((durationSecs % 3600) / 60)} min`
+        : `${Math.max(1, Math.round(durationSecs / 60))} min`;
+
+      res.json({
+        success: true,
+        source: 'aviation-flight-corridor',
+        travelMode: 'FLIGHT',
+        distanceMeters: flightDistMeters,
+        durationSeconds: durationSecs,
+        distanceFormatted: distFormatted,
+        durationFormatted: durFormatted,
+        coordinates: flightCoords,
+        steps: [
+          {
+            instruction: 'Depart origin and transfer to nearest airport departures terminal',
+            distance: '15 km',
+            duration: '30 min'
+          },
+          {
+            instruction: 'Check-in luggage, complete security screening & gate boarding',
+            distance: '0 km',
+            duration: '45 min'
+          },
+          {
+            instruction: `Ascend to cruising flight level (FL330 / 10,000m) along direct air corridor`,
+            distance: `${flightDistKm} km`,
+            duration: `${Math.max(15, Math.round(cruiseSecs / 60))} min`
+          },
+          {
+            instruction: 'Descent and final approach pattern into destination airport runway',
+            distance: '20 km',
+            duration: '15 min'
+          },
+          {
+            instruction: 'Deboard aircraft, collect baggage and connect to final destination',
+            distance: '10 km',
+            duration: '25 min'
+          }
+        ]
+      });
+      return;
+    }
+
+    // Special Mode: RAIL (High-Speed & Intercity Railway Corridors)
+    if (travelMode === 'RAIL') {
+      const dLat = (destination.lat - origin.lat) * (Math.PI / 180);
+      const dLng = (destination.lng - origin.lng) * (Math.PI / 180);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(origin.lat * (Math.PI / 180)) *
+          Math.cos(destination.lat * (Math.PI / 180)) *
+          Math.sin(dLng / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const directKm = 6371 * c;
+      // Rail tracks follow topography: ~1.15x geodesic distance
+      const railDistKm = Math.max(1, Math.round(directKm * 1.15 * 10) / 10);
+      const railDistMeters = Math.round(railDistKm * 1000);
+
+      // Average express train speed: ~90 km/h (~40 s/km) + 20 min station boarding
+      const transitSecs = Math.round(railDistKm * 40);
+      const durationSecs = Math.max(900, transitSecs + 1200);
+
+      // Railway track waypoints
+      const numPoints = 25;
+      const railCoords: Array<{ lat: number; lng: number }> = [];
+      for (let i = 0; i <= numPoints; i++) {
+        const t = i / numPoints;
+        const harmonic = Math.sin(t * Math.PI) * 0.012 + Math.sin(t * 2 * Math.PI) * 0.005;
+        railCoords.push({
+          lat: origin.lat + (destination.lat - origin.lat) * t + harmonic,
+          lng: origin.lng + (destination.lng - origin.lng) * t + harmonic * 0.5
+        });
+      }
+
+      const distFormatted = railDistKm >= 1 ? `${railDistKm} km` : `${railDistMeters} m`;
+      const durFormatted = durationSecs >= 3600
+        ? `${Math.floor(durationSecs / 3600)} hr ${Math.round((durationSecs % 3600) / 60)} min`
+        : `${Math.max(1, Math.round(durationSecs / 60))} min`;
+
+      res.json({
+        success: true,
+        source: 'railway-transit-corridor',
+        travelMode: 'RAIL',
+        distanceMeters: railDistMeters,
+        durationSeconds: durationSecs,
+        distanceFormatted: distFormatted,
+        durationFormatted: durFormatted,
+        coordinates: railCoords,
+        steps: [
+          {
+            instruction: 'Proceed to nearest central railway junction / station',
+            distance: '5 km',
+            duration: '15 min'
+          },
+          {
+            instruction: 'Platform arrival and board scheduled express / intercity train',
+            distance: '0 km',
+            duration: '10 min'
+          },
+          {
+            instruction: `Travel along high-speed rail corridor track`,
+            distance: `${railDistKm} km`,
+            duration: `${Math.max(15, Math.round(transitSecs / 60))} min`
+          },
+          {
+            instruction: 'Pull into destination railway terminal platform',
+            distance: '2 km',
+            duration: '5 min'
+          },
+          {
+            instruction: 'Exit terminal and take short local connector to destination',
+            distance: '3 km',
+            duration: '10 min'
+          }
+        ]
+      });
+      return;
+    }
+
+    // Special Mode: BUS (Regional Coach & Public Transit Network)
+    if (travelMode === 'BUS') {
+      const dLat = (destination.lat - origin.lat) * (Math.PI / 180);
+      const dLng = (destination.lng - origin.lng) * (Math.PI / 180);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(origin.lat * (Math.PI / 180)) *
+          Math.cos(destination.lat * (Math.PI / 180)) *
+          Math.sin(dLng / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const directKm = 6371 * c;
+      const busDistKm = Math.max(1, Math.round(directKm * 1.25 * 10) / 10);
+      const busDistMeters = Math.round(busDistKm * 1000);
+
+      // Bus speed ~48 km/h (~75 s/km) + 15 min terminal and stop buffer
+      const transitSecs = Math.round(busDistKm * 75);
+      const durationSecs = Math.max(600, transitSecs + 900);
+
+      const numPoints = 22;
+      const busCoords: Array<{ lat: number; lng: number }> = [];
+      for (let i = 0; i <= numPoints; i++) {
+        const t = i / numPoints;
+        const curve = Math.sin(t * Math.PI) * 0.015;
+        busCoords.push({
+          lat: origin.lat + (destination.lat - origin.lat) * t + curve,
+          lng: origin.lng + (destination.lng - origin.lng) * t + curve * 0.7
+        });
+      }
+
+      const distFormatted = busDistKm >= 1 ? `${busDistKm} km` : `${busDistMeters} m`;
+      const durFormatted = durationSecs >= 3600
+        ? `${Math.floor(durationSecs / 3600)} hr ${Math.round((durationSecs % 3600) / 60)} min`
+        : `${Math.max(1, Math.round(durationSecs / 60))} min`;
+
+      res.json({
+        success: true,
+        source: 'bus-transit-network',
+        travelMode: 'BUS',
+        distanceMeters: busDistMeters,
+        durationSeconds: durationSecs,
+        distanceFormatted: distFormatted,
+        durationFormatted: durFormatted,
+        coordinates: busCoords,
+        steps: [
+          {
+            instruction: 'Proceed to nearest regional bus station / transit bay',
+            distance: '2 km',
+            duration: '10 min'
+          },
+          {
+            instruction: 'Board express coach / scheduled transit service',
+            distance: '0 km',
+            duration: '10 min'
+          },
+          {
+            instruction: `Transit along national highway bus corridor`,
+            distance: `${busDistKm} km`,
+            duration: `${Math.max(15, Math.round(transitSecs / 60))} min`
+          },
+          {
+            instruction: 'Arrive and alight at destination bus terminal',
+            distance: '1 km',
+            duration: '5 min'
+          },
+          {
+            instruction: 'Walk or take short local connection to final destination',
+            distance: '1.5 km',
+            duration: '8 min'
+          }
+        ]
+      });
+      return;
+    }
+
     const apiKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
 
     // 1. Try Google Routes API v2 if API key is present
     if (apiKey && apiKey.trim().length > 0) {
       try {
+        const computeBody: any = {
+          origin: {
+            location: {
+              latLng: {
+                latitude: origin.lat,
+                longitude: origin.lng
+              }
+            }
+          },
+          destination: {
+            location: {
+              latLng: {
+                latitude: destination.lat,
+                longitude: destination.lng
+              }
+            }
+          },
+          travelMode: travelMode === 'WALK' ? 'WALK' : travelMode === 'BICYCLE' ? 'BICYCLE' : 'DRIVE',
+          computeAlternativeRoutes: false,
+          languageCode: 'en-US',
+          units: 'METRIC'
+        };
+
+        // routingPreference is ONLY valid for DRIVE or TWO_WHEELER in Google Routes API v2
+        // Sending routingPreference for WALK or BICYCLE returns HTTP 400 Invalid Argument
+        if (computeBody.travelMode === 'DRIVE') {
+          computeBody.routingPreference = 'TRAFFIC_AWARE';
+        }
+
         const googleResponse = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
           method: 'POST',
+          signal: AbortSignal.timeout(7000),
           headers: {
             'Content-Type': 'application/json',
             'X-Goog-Api-Key': apiKey.trim(),
             'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.description,routes.legs'
           },
-          body: JSON.stringify({
-            origin: {
-              location: {
-                latLng: {
-                  latitude: origin.lat,
-                  longitude: origin.lng
-                }
-              }
-            },
-            destination: {
-              location: {
-                latLng: {
-                  latitude: destination.lat,
-                  longitude: destination.lng
-                }
-              }
-            },
-            travelMode: travelMode === 'WALK' ? 'WALK' : travelMode === 'BICYCLE' ? 'BICYCLE' : 'DRIVE',
-            routingPreference: 'TRAFFIC_AWARE',
-            computeAlternativeRoutes: false,
-            languageCode: 'en-US',
-            units: 'METRIC'
-          })
+          body: JSON.stringify(computeBody)
         });
 
         if (googleResponse.ok) {
@@ -360,9 +667,9 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
             if (route.legs?.[0]?.steps) {
               for (const step of route.legs[0].steps) {
                 steps.push({
-                  instruction: step.navigationInstruction?.instructions || 'Proceed along route',
+                  instruction: step.navigationInstruction?.instructions || (travelMode === 'WALK' ? 'Walk along designated path' : 'Proceed along route'),
                   distance: `${Math.round((step.distanceMeters || 0) / 100) / 10} km`,
-                  duration: `${Math.round((parseInt(step.staticDuration?.replace('s', '') || '60', 10)) / 60)} min`
+                  duration: `${Math.max(1, Math.round((parseInt(step.staticDuration?.replace('s', '') || '60', 10)) / 60))} min`
                 });
               }
             }
@@ -370,6 +677,7 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
             res.json({
               success: true,
               source: 'google-routes',
+              travelMode,
               distanceMeters,
               durationSeconds: durationSecs,
               distanceFormatted: distanceMeters >= 1000 ? `${(distanceMeters / 1000).toFixed(1)} km` : `${distanceMeters} m`,
@@ -383,21 +691,43 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
           }
         } else {
           const errText = await googleResponse.text();
-          console.warn('Google Routes API returned non-OK, using road routing fallback:', errText);
+          console.info('Google Routes API returned non-OK, using road routing fallback:', errText);
         }
-      } catch (err) {
-        console.warn('Error querying Google Routes API, falling back to open road engine:', err);
+      } catch (err: any) {
+        if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+          console.info('Google Routes API timed out, falling back to secondary engine');
+        } else {
+          console.info('Google Routes API note, falling back:', err?.message || err);
+        }
       }
     }
 
-    // 2. Open Source Road Routing Engine (OSRM Driving API)
-    // Ensures real road geometry (curves, highways, turns) without straight lines
-    const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson&steps=true`;
-    const osrmRes = await fetch(osrmUrl, {
-      headers: { 'User-Agent': 'SmartTourAI/1.0' }
-    });
+    // 2. Open Source Road / Walking Routing Engine (OSRM API)
+    // Query appropriate profile and calculate realistic mode-specific duration
+    const osrmProfile = travelMode === 'WALK' ? 'walking' : 'driving';
+    let osrmUrl = `https://router.project-osrm.org/route/v1/${osrmProfile}/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson&steps=true`;
+    
+    let osrmRes: any = null;
+    try {
+      osrmRes = await fetch(osrmUrl, {
+        signal: AbortSignal.timeout(5000),
+        headers: { 'User-Agent': 'SmartTourAI/1.0' }
+      });
 
-    if (osrmRes.ok) {
+      // If walking endpoint has issues, try driving endpoint for geometry but calculate walking speed
+      if (!osrmRes.ok && travelMode === 'WALK') {
+        osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson&steps=true`;
+        osrmRes = await fetch(osrmUrl, {
+          signal: AbortSignal.timeout(5000),
+          headers: { 'User-Agent': 'SmartTourAI/1.0' }
+        });
+      }
+    } catch (osrmError: any) {
+      console.info('OSRM service query note:', osrmError?.name === 'TimeoutError' ? 'timeout, using geometric engine' : osrmError?.message);
+      osrmRes = null;
+    }
+
+    if (osrmRes && osrmRes.ok) {
       const osrmData = await osrmRes.json();
       const route = osrmData.routes?.[0];
       if (route && route.geometry?.coordinates) {
@@ -406,7 +736,20 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
           lng: pt[0]
         }));
         const distanceMeters = Math.round(route.distance || 0);
-        const durationSecs = Math.round(route.duration || 0);
+
+        // Realistic mode-specific durations:
+        // - Walking: ~4.8 km/h (1.33 m/s) -> ~750 seconds/km (12.5 min/km)
+        // - Cycling: ~16 km/h (4.44 m/s) -> ~225 seconds/km (3.75 min/km)
+        // - Driving: OSRM driving duration, with city traffic baseline (~40 km/h)
+        let durationSecs: number;
+        if (travelMode === 'WALK') {
+          // Walking duration: 1.33 m/s (~4.8 km/h)
+          durationSecs = Math.max(60, Math.round(distanceMeters / 1.33));
+        } else if (travelMode === 'BICYCLE') {
+          durationSecs = Math.max(60, Math.round(distanceMeters / 4.44));
+        } else {
+          durationSecs = Math.max(60, Math.round(route.duration || (distanceMeters / 11.1)));
+        }
 
         const steps: Array<{ instruction: string; distance: string; duration: string }> = [];
         if (route.legs?.[0]?.steps) {
@@ -414,10 +757,25 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
             if (s.maneuver?.type && s.name) {
               const maneuverType = s.maneuver.type;
               const modifier = s.maneuver.modifier ? ` ${s.maneuver.modifier}` : '';
+              const stepDistMeters = Math.round(s.distance || 0);
+              const stepDistKm = Math.round(stepDistMeters / 100) / 10;
+
+              let stepDurationMin: number;
+              if (travelMode === 'WALK') {
+                stepDurationMin = Math.max(1, Math.round(stepDistMeters / (1.33 * 60)));
+              } else if (travelMode === 'BICYCLE') {
+                stepDurationMin = Math.max(1, Math.round(stepDistMeters / (4.44 * 60)));
+              } else {
+                stepDurationMin = Math.max(1, Math.round((s.duration || 60) / 60));
+              }
+
+              const verb = travelMode === 'WALK' ? 'Walk' : travelMode === 'BICYCLE' ? 'Cycle' : 'Drive';
+              const locationType = travelMode === 'WALK' ? 'pedestrian path' : 'road';
+
               steps.push({
-                instruction: `${maneuverType}${modifier} onto ${s.name || 'road'}`,
-                distance: `${Math.round((s.distance || 0) / 100) / 10} km`,
-                duration: `${Math.max(1, Math.round((s.duration || 60) / 60))} min`
+                instruction: `${verb} ${maneuverType}${modifier} onto ${s.name || locationType}`,
+                distance: `${stepDistKm} km`,
+                duration: `${stepDurationMin} min`
               });
             }
           }
@@ -425,7 +783,8 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
 
         res.json({
           success: true,
-          source: 'osrm-road-engine',
+          source: travelMode === 'WALK' ? 'osrm-pedestrian-engine' : 'osrm-road-engine',
+          travelMode,
           distanceMeters,
           durationSeconds: durationSecs,
           distanceFormatted: distanceMeters >= 1000 ? `${(distanceMeters / 1000).toFixed(1)} km` : `${distanceMeters} m`,
@@ -439,12 +798,12 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
       }
     }
 
-    // 3. Mathematical curved road waypoint fallback (if all remote networks unreachable)
+    // 3. Mathematical curved route waypoint fallback (if remote network is unreachable)
     const stepsCount = 20;
     const fallbackCoords: Array<{ lat: number; lng: number }> = [];
     for (let i = 0; i <= stepsCount; i++) {
       const t = i / stepsCount;
-      // Introduce subtle natural curvature so it follows real terrain rather than a rigid vector
+      // Natural gentle road curvature
       const curvature = Math.sin(t * Math.PI) * 0.015;
       fallbackCoords.push({
         lat: origin.lat + (destination.lat - origin.lat) * t + curvature,
@@ -452,26 +811,44 @@ app.post('/api/routes/calculate', async (req: Request, res: Response): Promise<v
       });
     }
 
-    const approxDistKm = Math.round(
+    const approxDistKm = Math.max(0.1, Math.round(
       Math.sqrt(
         Math.pow((destination.lat - origin.lat) * 111, 2) +
         Math.pow((destination.lng - origin.lng) * 111 * Math.cos(origin.lat * (Math.PI / 180)), 2)
       ) * 1.3 // 1.3x road tortuosity factor
+      * 10) / 10
     );
-    const approxSecs = approxDistKm * 90; // ~40 km/h avg speed
+
+    // Speed constants in seconds per km:
+    // Walking: 4.8 km/h -> 750 seconds/km (12.5 min/km)
+    // Cycling: 16 km/h -> 225 seconds/km (3.75 min/km)
+    // Driving: 40 km/h -> 90 seconds/km (1.5 min/km)
+    const secsPerKm = travelMode === 'WALK' ? 750 : travelMode === 'BICYCLE' ? 225 : 90;
+    const approxSecs = Math.max(60, Math.round(approxDistKm * secsPerKm));
 
     res.json({
       success: true,
       source: 'road-interpolator',
-      distanceMeters: approxDistKm * 1000,
+      travelMode,
+      distanceMeters: Math.round(approxDistKm * 1000),
       durationSeconds: approxSecs,
       distanceFormatted: `${approxDistKm} km`,
       durationFormatted: approxSecs >= 3600
         ? `${Math.floor(approxSecs / 3600)} hr ${Math.round((approxSecs % 3600) / 60)} min`
-        : `${Math.round(approxSecs / 60)} min`,
+        : `${Math.max(1, Math.round(approxSecs / 60))} min`,
       coordinates: fallbackCoords,
       steps: [
-        { instruction: `Depart origin towards destination along connecting highway`, distance: `${approxDistKm} km`, duration: `${Math.round(approxSecs / 60)} min` }
+        {
+          instruction: travelMode === 'WALK'
+            ? 'Follow pedestrian walkways towards destination'
+            : travelMode === 'BICYCLE'
+            ? 'Follow bicycle-friendly roads towards destination'
+            : 'Follow connecting roadway towards destination',
+          distance: `${approxDistKm} km`,
+          duration: approxSecs >= 3600
+            ? `${Math.floor(approxSecs / 3600)} hr ${Math.round((approxSecs % 3600) / 60)} min`
+            : `${Math.max(1, Math.round(approxSecs / 60))} min`
+        }
       ]
     });
   } catch (error: any) {

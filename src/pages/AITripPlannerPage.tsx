@@ -601,8 +601,10 @@ export const AITripPlannerPage: React.FC = () => {
                       <option value="Car">Private Car / Self-Drive</option>
                       <option value="Cab">Booked Taxi / Chauffeur</option>
                       <option value="Train">Train (Vistadome / Express)</option>
-                      <option value="Flight">Flight</option>
-                      <option value="Bus">Luxury AC Bus</option>
+                      <option value="Flight">Flight (Aviation)</option>
+                      <option value="Bus">Luxury AC Bus / Coach</option>
+                      <option value="Bicycle">Bicycle / Cycling Expedition</option>
+                      <option value="Walking">Walking / Foot Journey</option>
                     </select>
                   </div>
 

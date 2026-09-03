@@ -236,8 +236,11 @@ export interface RouteStep {
   maneuver?: string;
 }
 
+export type TravelMode = 'DRIVE' | 'WALK' | 'BICYCLE' | 'RAIL' | 'BUS' | 'FLIGHT';
+
 export interface RouteTrackingState {
   isTracking: boolean;
+  travelMode?: TravelMode;
   userLocation: LatLngCoord | null;
   accuracyMeters?: number;
   heading?: number | null;

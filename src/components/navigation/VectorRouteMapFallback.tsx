@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { LatLngCoord, Destination } from '../../types';
+import { LatLngCoord, Destination, TravelMode } from '../../types';
 
 interface VectorRouteMapFallbackProps {
   userLocation: LatLngCoord | null;
@@ -10,6 +10,7 @@ interface VectorRouteMapFallbackProps {
   routeCoordinates: LatLngCoord[];
   recenterTrigger: number;
   isTracking: boolean;
+  travelMode?: TravelMode;
 }
 
 export const VectorRouteMapFallback: React.FC<VectorRouteMapFallbackProps> = ({
@@ -19,7 +20,8 @@ export const VectorRouteMapFallback: React.FC<VectorRouteMapFallbackProps> = ({
   destination,
   routeCoordinates,
   recenterTrigger,
-  isTracking
+  isTracking,
+  travelMode = 'DRIVE'
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -79,19 +81,34 @@ export const VectorRouteMapFallback: React.FC<VectorRouteMapFallbackProps> = ({
     if (routeCoordinates && routeCoordinates.length >= 2) {
       const latlngs: [number, number][] = routeCoordinates.map(c => [c.lat, c.lng]);
 
+      const getStyle = (mode?: string | TravelMode) => {
+        switch (mode) {
+          case 'FLIGHT': return { color: '#a855f7', weight: 5, casing: 7, dash: '12, 6' };
+          case 'RAIL': return { color: '#f59e0b', weight: 5, casing: 7, dash: '14, 4' };
+          case 'BUS': return { color: '#06b6d4', weight: 6, casing: 8, dash: undefined };
+          case 'BICYCLE': return { color: '#84cc16', weight: 5, casing: 7, dash: undefined };
+          case 'WALK': return { color: '#10b981', weight: 5, casing: 7, dash: '6, 6' };
+          case 'DRIVE':
+          default: return { color: '#3b82f6', weight: 6, casing: 8, dash: undefined };
+        }
+      };
+
+      const style = getStyle(travelMode);
+
       casingPolylineRef.current = L.polyline(latlngs, {
         color: '#0f172a',
-        weight: 8,
-        opacity: 0.8
+        weight: style.casing,
+        opacity: 0.85
       }).addTo(map);
 
       polylineRef.current = L.polyline(latlngs, {
-        color: '#10b981',
-        weight: 5,
-        opacity: 0.95
+        color: style.color,
+        weight: style.weight,
+        opacity: 0.95,
+        dashArray: style.dash
       }).addTo(map);
     }
-  }, [routeCoordinates]);
+  }, [routeCoordinates, travelMode]);
 
   // Update User Location Marker
   useEffect(() => {
