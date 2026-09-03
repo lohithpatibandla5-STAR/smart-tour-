@@ -1,7 +1,9 @@
 {
   "name": "SmartTour AI",
   "description": "Intelligent Smart Tourism Web App with AI Trip Planning, Real-time Crowd Escape, and Dynamic Alternatives.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": [
+    "geolocation"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

@@ -224,3 +224,35 @@ export interface ReviewSummary {
   };
 }
 
+export interface LatLngCoord {
+  lat: number;
+  lng: number;
+}
+
+export interface RouteStep {
+  instruction: string;
+  distance: string;
+  duration: string;
+  maneuver?: string;
+}
+
+export interface RouteTrackingState {
+  isTracking: boolean;
+  userLocation: LatLngCoord | null;
+  accuracyMeters?: number;
+  heading?: number | null;
+  speedKmh?: number | null;
+  lastUpdated?: Date;
+  selectedDestination: Destination | { name: string; lat: number; lng: number; address?: string; id?: string } | null;
+  routeCoordinates: LatLngCoord[];
+  totalDistanceMeters: number;
+  totalDistanceFormatted: string;
+  totalDurationSeconds: number;
+  totalDurationFormatted: string;
+  steps: RouteStep[];
+  offRouteCount: number;
+  status: 'idle' | 'locating' | 'routing' | 'tracking' | 'rerouting' | 'error' | 'reached';
+  errorMessage: string | null;
+  trafficCondition: 'light' | 'moderate' | 'heavy';
+}
+

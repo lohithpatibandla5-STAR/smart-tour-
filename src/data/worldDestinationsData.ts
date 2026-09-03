@@ -1375,10 +1375,11 @@ export const WORLD_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 310000,
     description: 'Dynamic Canadian metropolis on Lake Ontario with the 553m CN Tower, Niagara Falls day trips, and multicultural food markets.',
     longDescription: 'Toronto is Canada’s cultural and economic powerhouse. Experience the glass-floor EdgeWalk at the 553-meter CN Tower, take a short ferry ride to the car-free Toronto Islands with postcard skyline views, explore historic St. Lawrence Market, and visit majestic Niagara Falls just 90 minutes away.',
-    heroImage: 'https://images.unsplash.com/photo-1507992781348-310259076fa0?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1517090504586-fde19ea6066f?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1517090504586-fde19ea6066f?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1543872084-c7bd3822856f?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1543872084-c7bd3822856f?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1477959858617-67f30bc75b82?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 43.6426,
     lng: -79.3871,

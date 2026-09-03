@@ -16,7 +16,7 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     heroImage: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1548013146-72479768bbfd?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 27.1751,
@@ -100,11 +100,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 142500,
     description: 'The sacred world-renowned hilltop shrine of Lord Venkateswara atop the Seshachalam hills.',
     longDescription: 'Situated in the hill town of Tirumala at Tirupati, Sri Venkateswara Swami Temple is one of the most revered and visited pilgrimage centers in the world. Often referred to as Kaliyuga Vaikuntam, the temple attracts tens of thousands of devotees daily.',
-    heroImage: 'https://images.unsplash.com/photo-1590432322300-880061e89a5b?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1590432322300-880061e89a5b?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1609766857329-06a782e4e116?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 13.6833,
     lng: 79.3472,
@@ -253,7 +253,8 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     heroImage: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1544735745-b89b57c61df1?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 10.0889,
     lng: 77.0595,
@@ -317,10 +318,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 220000,
     description: 'The holiest Gurdwara of Sikhism featuring 24-karat gold gilded sanctum and the world’s largest community kitchen.',
     longDescription: 'Surrounded by the holy Amrit Sarovar (Pool of Nectar), the Golden Temple welcomes people of all religions with equal grace. It operates the world’s largest Langar, feeding over 100,000 pilgrims free vegetarian meals daily with love and seva.',
-    heroImage: 'https://images.unsplash.com/photo-1588096344356-9a25b15b3c37?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1621847468516-1ed5d0df56fe?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1588096344356-9a25b15b3c37?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1590432322300-880061e89a5b?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1621847468516-1ed5d0df56fe?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 31.6200,
     lng: 74.8765,
@@ -385,10 +387,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 185000,
     description: 'The Pink City’s iconic Palace of Winds with 953 honeycomb jharokhas and grand Rajput fortresses.',
     longDescription: 'Built in 1799 by Maharaja Sawai Pratap Singh, Hawa Mahal is a five-story pyramidal monument constructed from red and pink sandstone. Overlooking the bustling bazaars, it is paired with the magnificent hilltop Amber Fort with its mirror-inlaid Sheesh Mahal.',
-    heroImage: 'https://images.unsplash.com/photo-1603288967990-252ca9baea74?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1603288967990-252ca9baea74?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1585130401366-fe05a8d813c4?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 26.9239,
     lng: 75.8267,
@@ -519,10 +522,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 115000,
     description: 'UNESCO World Heritage open-air museum of colossal granite boulders, stone chariot, and Tungabhadra riverbanks.',
     longDescription: 'Hampi was the magnificent capital of the Vijayanagara Empire in the 14th century, once described by travelers as grander than Rome. Highlights include the musical stone pillars of Vittala Temple, the Stone Chariot, and sunsets from Matanga Hill.',
-    heroImage: 'https://images.unsplash.com/photo-1600100397608-f010f44e3e3b?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1600100397608-f010f44e3e3b?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 15.3350,
     lng: 76.4600,
@@ -854,10 +858,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 48900,
     description: 'Enchanting hill station famous for rolling clouds, aromatic organic coffee, and tribal culture.',
     longDescription: 'Tucked into the Eastern Ghats at an elevation of 911 meters, Araku Valley is renowned for its organic Araku Coffee (which won global gold medals in Paris), waterfalls, indigenous tribal heritage, and thrilling Vistadome train rides through 58 tunnels.',
-    heroImage: 'https://images.unsplash.com/photo-1544735745-b89b57c61df1?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1544735745-b89b57c61df1?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 18.3273,
     lng: 82.8775,
@@ -1025,9 +1030,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 198000,
     description: 'Iconic 16th-century four-minaret monument and the bustling pearl and lac bangle markets.',
     longDescription: 'Commissioned in 1591 by Muhammad Quli Qutb Shah, the Charminar is a global symbol of Hyderabad. Featuring Indo-Islamic architecture, it overlooks the historic Mecca Masjid, radiant pearl bazaars, and legendary Irani chai spots.',
-    heroImage: 'https://images.unsplash.com/photo-1605335198130-a9cb70560a6a?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1585130401366-fe05a8d813c4?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1605335198130-a9cb70560a6a?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1585130401366-fe05a8d813c4?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 17.3616,
     lng: 78.4747,
@@ -1342,10 +1349,11 @@ export const INDIAN_DESTINATIONS_DATA: Destination[] = [
     reviewsCount: 88000,
     description: 'Queen of Hill Stations with UNESCO heritage toy train, sprawling tea estates, and eucalyptus hills.',
     longDescription: 'Perched at 2,240 meters in the Nilgiri Hills, Ooty charms visitors with colonial heritage bungalows, the Government Botanical Garden with a 20-million-year-old fossilized tree trunk, boating on Ooty Lake, and panoramic tea plantations.',
-    heroImage: 'https://images.unsplash.com/photo-1542152352-c6ef843b1f2a?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1542152352-c6ef843b1f2a?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1544735745-b89b57c61df1?auto=format&fit=crop&w=800&q=80'
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80'
     ],
     lat: 11.4102,
     lng: 76.6950,

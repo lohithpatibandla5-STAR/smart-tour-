@@ -8,13 +8,32 @@ interface DestinationCardProps {
   variant?: 'grid' | 'compact' | 'featured';
 }
 
+const FALLBACK_CATEGORY_IMAGES: Record<string, string> = {
+  Temples: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80',
+  Beaches: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+  'Historical Places': 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=800&q=80',
+  Hills: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+  Adventure: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80',
+  Nature: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=800&q=80',
+  'City & Culture': 'https://images.unsplash.com/photo-1517090504586-fde19ea6066f?auto=format&fit=crop&w=800&q=80',
+};
+
 export const DestinationCard: React.FC<DestinationCardProps> = ({
   destination,
   variant = 'grid'
 }) => {
   const { navigateTo, toggleSaveDestination, isSaved, showToast } = useApp();
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [currentImg, setCurrentImg] = useState(destination.heroImage);
   const saved = isSaved(destination.id);
+
+  const handleImageError = () => {
+    const fallback = FALLBACK_CATEGORY_IMAGES[destination.category] || FALLBACK_CATEGORY_IMAGES['Historical Places'];
+    if (currentImg !== fallback) {
+      setCurrentImg(fallback);
+    }
+    setImageLoaded(true);
+  };
 
   if (variant === 'compact') {
     return (
@@ -27,9 +46,11 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
             <div className="absolute inset-0 skeleton-shimmer" />
           )}
           <img
-            src={destination.heroImage}
+            src={currentImg}
             alt={destination.name}
+            referrerPolicy="no-referrer"
             onLoad={() => setImageLoaded(true)}
+            onError={handleImageError}
             className={`w-full h-full object-cover group-hover:scale-108 transition-all duration-500 ease-out ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
@@ -63,9 +84,11 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
           <div className="absolute inset-0 skeleton-shimmer" />
         )}
         <img
-          src={destination.heroImage}
+          src={currentImg}
           alt={destination.name}
+          referrerPolicy="no-referrer"
           onLoad={() => setImageLoaded(true)}
+          onError={handleImageError}
           className={`w-full h-full object-cover group-hover:scale-106 transition-all duration-700 ease-out ${
             imageLoaded ? 'opacity-100' : 'opacity-0'
           }`}
